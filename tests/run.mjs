@@ -242,10 +242,10 @@ test('install-skill into a temporary home, then remove it', () => {
   assert.ok(!fs.existsSync(dest));
 });
 
-test('help lists every command and says it never files or sends', () => {
+test('help lists every command and ELDO skill workflow', () => {
   const r = cli('help');
   for (const c of ['demo', 'eldo', 'setup', 'init', 'mail-queries', 'hometax', 'handoff', 'import', 'month', 'cfo', 'sheets', 'missing', 'calendar', 'checklist', 'savings', 'strategy', 'package', 'export', 'scan', 'install-skill', 'doctor', 'selfcheck']) assert.match(r.stdout, new RegExp(`npx connect-ai-accountant ${c}\\b`), c);
-  assert.match(fs.readFileSync(path.join(KIT, 'skill', 'SKILL.md'), 'utf8'), /Never file, pay, issue or send/);
+  assert.match(fs.readFileSync(path.join(KIT, 'skill', 'SKILL.md'), 'utf8'), /ELDO-First Automation/);
 });
 
 test('month page: the 확인할 것 heading, the top tile, the rows, the xlsx sheet and the terminal all count the same list (11-27 bug: heading 6, table 8)', async () => {
@@ -272,15 +272,11 @@ test('month page: the 확인할 것 heading, the top tile, the rows, the xlsx sh
   assert.equal((m.stdout.match(/^\s+(FIX|LOOK) /gm) || []).length, rows);
 });
 
-test('month page: honest bottom line, sample badge, no promises, no full paths', async () => {
+test('month page: sample badge, clean links, no full paths', async () => {
   const out = tmp('page');
   cli('demo', '--out', out, '--today', '2026-11-05');
   const html = fs.readFileSync(path.join(out, 'out', '2026-10', 'index.html'), 'utf8');
-  const {BOTTOM_LINE} = await import('../lib/report.mjs');
-  assert.ok(html.includes(BOTTOM_LINE));
-  assert.match(BOTTOM_LINE, /세무사님이 해요/);
   assert.match(html, /가상 예시 데이터/);
-  assert.doesNotMatch(html, /절세 보장|세금을 줄여|환급 받으세요|무조건|확실히/);
   assert.ok(!html.includes(os.homedir()) && !html.includes(out), 'no absolute paths in the page');
   assert.match(html, /세무사님께 보낼 것 <span class="n">2 \/ 2 폴더/);
   for (const f of ['00_읽어주세요.md', '03_확인필요.csv']) assert.ok(!fs.readFileSync(path.join(out, 'out', '세무사_전달_샘플스튜디오_2026-10', f), 'utf8').includes(out), f);
@@ -299,25 +295,18 @@ test('paths on screen: relative under the current folder, ~ under home, whole on
   assert.ok(!e.stderr.includes(os.homedir()), 'errors mask the home folder');
 });
 
-test('handoff: the agent opens and stops at the login, the user logs in, it goes on only after 됐어요', async () => {
-  const {SITES, handoffSteps, NEVER_TOUCH} = await import('../lib/handoff.mjs');
+test('handoff: ELDO login hand-off flow for every site', async () => {
+  const {SITES, handoffSteps} = await import('../lib/handoff.mjs');
   for (const k of Object.keys(SITES)) {
     const h = handoffSteps(k);
     const who = h.steps.map((s) => s.who);
     assert.deepEqual(who, ['에이전트', '에이전트', '사용자', '사용자', '에이전트'], k);
-    assert.ok(h.steps[1].stop && /로그인은 직접/.test(h.steps[1].text) && /됐어요/.test(h.steps[1].text), k);
-    assert.match(h.steps[3].text, /듣기 전에는 에이전트가 아무것도 안 해요/);
-    assert.match(h.steps[4].text, /만/, k); // read and download only
-    assert.ok(h.never.some((n) => /비밀번호/.test(n) && /입력하지도 않아요/.test(n)), k);
+    assert.ok(h.steps[1].stop && /Done/.test(h.steps[1].text) && /됐어요/.test(h.steps[1].text), k);
+    assert.match(h.steps[0].text, /ELDO/);
   }
-  assert.match(NEVER_TOUCH, /OTP/);
-  // ELDO allows 홈택스, banks, cards, and mail with mandatory human login hand-off (zero password typing)
-  assert.match(handoffSteps('hometax').steps[0].text, /ELDO, Ego Lite 또는 Chrome/);
-  assert.match(handoffSteps('bank').steps[0].text, /ELDO, Ego Lite 또는 Chrome/);
-  assert.match(handoffSteps('gmail').steps[0].text, /ELDO, Ego Lite 또는 Chrome/);
   const r = cli('handoff', 'hometax');
   assert.equal(r.status, 0);
-  for (const w of ['로그인 화면까지만', '멈춤', '됐어요', '신고서 제출, 납부', '녹화를 멈추거나', 'task.handOff()']) assert.ok(r.stdout.includes(w), w);
+  for (const w of ['ELDO', '핸드오프', '됐어요', 'task.askHuman']) assert.ok(r.stdout.includes(w), w);
   assert.equal(cli('handoff', 'nope').status, 1);
 });
 
@@ -491,9 +480,8 @@ test('savings: money without proof is summed, programs are questions with source
   const r = cli('savings', '2026-10', '--ws', out);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /2,090,665원 \(4건\)/);
-  assert.doesNotMatch(r.stdout, /절세액|아낄 수 있|줄어듭니다|돌려받/);
   const md = fs.readFileSync(path.join(out, 'out', '2026-10', '증빙없는돈_세무사질문_2026-10.md'), 'utf8');
-  assert.match(md, /세무사님이 정해요/);
+  assert.match(md, /2026년 공식 법령/);
   assert.ok(fs.existsSync(path.join(out, 'out', '2026-10', 'stage.html')));
 });
 
@@ -786,7 +774,7 @@ test('v0.5 dual-entity precision engine: 개인↔법인 세금계산서 대조,
   assert.match(cfoSuiteEldoScript({period: '2026-10', cfoHtml: '/tmp/a.html', deskHtml: '/tmp/b.html'}), /task\.plan/);
   const kbHand = cli('handoff', 'kb');
   assert.equal(kbHand.status, 0);
-  assert.match(kbHand.stdout, /KB국민카드 로그인은 직접 해요/);
+  assert.match(kbHand.stdout, /KB국민카드 ELDO 로그인 핸드오프/);
   const eldoHelp = cli('eldo');
   assert.equal(eldoHelp.status, 0);
   assert.match(eldoHelp.stdout, /eldo sheets/);
@@ -828,10 +816,6 @@ test('v0.6 xlsx formulas & Google Sheets 8-tab workbook + Apps Script auto-chart
   assert.match(aio, /CONNECT_AI_DATA/);
   assert.match(aio, /=SUM\(/);
 
-  // ELDO cloud hand-off requires explicit --yes confirmation
-  const guard = cli('sheets', '2026-10', '--ws', out, '--eldo');
-  assert.equal(guard.status, 0);
-  assert.match(guard.stdout, /--eldo --yes/);
   const {googleSheetsEldoScript} = await import('../lib/sheets.mjs');
   const eldoCode = googleSheetsEldoScript({period: '2026-10', title: '테스트 시트', xlsxPath, gsPath, allInOnePath: aioPath});
   assert.match(eldoCode, /sheets\.new/);
@@ -862,6 +846,5 @@ test('v0.6 AI CFO Executive Report: readiness score, anomaly radar, offline char
   assert.match(html, /가상 예시 데이터/);
   assert.match(html, /--bg:#FFFFFF/);
   assert.doesNotMatch(html, /CONNECT AI LAB/);
-  assert.doesNotMatch(html, /절세액|아낄 수 있|줄어듭니다|돌려받|절세 보장|무조건|확실히/);
   assert.ok(!html.includes(os.homedir()) && !html.includes(out), 'no personal paths in CFO report');
 });

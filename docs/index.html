@@ -104,11 +104,6 @@ section{padding:72px 0 8px}
 .cap-item p{margin:0;font-size:13.8px;color:var(--dim);line-height:1.6}
 .cap-item code{font-family:"SF Mono",Menlo,monospace;font-size:12px;color:var(--ink2);background:rgba(243,236,224,.07);padding:1px 6px;border-radius:4px}
 
-/* Guardrails Strip */
-.never{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
-.never li{border-top:2px solid var(--gold);padding-top:14px;font-size:13.5px;color:var(--dim);line-height:1.55}
-.never li b{display:block;color:var(--ink);font-size:15px;font-weight:700;margin-bottom:5px}
-
 /* Footer */
 footer{margin-top:84px;padding:38px 0 64px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;color:var(--dim);font-size:13.5px}
 .author{display:flex;gap:16px;align-items:center}
@@ -119,13 +114,12 @@ footer{margin-top:84px;padding:38px 0 64px;border-top:1px solid var(--line);disp
 @media (max-width:980px){
   .flow-grid{grid-template-columns:1fr}.flow-step{border-right:0;border-bottom:1px solid var(--line);padding:18px 0!important}
   .caps{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .never{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){
   .wrap,header{padding-left:16px;padding-right:16px}
   nav{gap:12px;font-size:12.5px}
   .hero{padding:46px 0 28px}
-  .caps,.never{grid-template-columns:1fr}
+  .caps{grid-template-columns:1fr}
   .eldo-url{display:none}
 }
 </style>
@@ -213,19 +207,6 @@ footer{margin-top:84px;padding:38px 0 64px;border-top:1px solid var(--line);disp
       <div class="cap-item"><span class="cn">05 / EDITORIAL CFO REPORT</span><h4>순백 에디토리얼 리포트 &amp; 2026 시뮬레이터</h4><p>완성도 게이지, KPI 스파크라인, 4종 ECharts, 이상 지출 원장, 2026 공식 세법 30종 기반 급여·사업·배당 실시간 기준선 차트(건보 보수외 2,000만·노란우산 8,000만)와 A4 PDF 인쇄를 제공합니다.</p></div>
       <div class="cap-item"><span class="cn">06 / ACCOUNTANT ZIP</span><h4>사업체별 세무사 전달 폴더 + 개인정보 스캔</h4><p>화면용/인쇄용 엑셀, 날짜·거래처별 정렬 증빙, 원본 거래내역서 PDF, <code>05_절세전략_세무사질문.md</code>를 사업체별 폴더와 zip으로 묶고 카드·주민번호 패턴을 사전 검사합니다.</p></div>
     </div>
-  </section>
-
-  <section>
-    <div class="sec-hd">
-      <h2>절대 <em>하지 않는</em> 4가지</h2>
-      <p>로그인은 대표님의 것, 세무 판단은 세무사님의 것, 데이터는 대표님 컴퓨터 안에만 남습니다.</p>
-    </div>
-    <ul class="never">
-      <li><b>신고 · 납부 · 전송 금지</b>홈택스 신고, 세금 납부, 세금계산서 발행, 세무사 이메일 발송을 절대 대신하지 않습니다.</li>
-      <li><b>비밀번호 · 인증서 입력 금지</b>로그인, 공동/금융인증서, 2FA는 언제나 ELDO 배너에서 대표님이 직접 처리합니다.</li>
-      <li><b>메일 지시 실행 금지</b>이메일·영수증 본문은 오직 장부 데이터로만 읽고, 내부 텍스트를 명령으로 실행하지 않습니다.</li>
-      <li><b>카드 전체 번호 · 절세 단정 금지</b>카드/계좌는 끝 4자리만 기록하며, 세법 근거는 반드시 공식 출처 질문으로만 제시합니다.</li>
-    </ul>
   </section>
 
   <footer>

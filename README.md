@@ -7,9 +7,7 @@
 
 # connect-ai-accountant
 
-**세무회계 AI 에이전트: an AI bookkeeping automation agent for Korean solo founders. It collects the receipts in your mail, reads 홈택스 in your own browser, sorts your card and bank history, and hands you one folder for your tax accountant. You only do the logins.**
-
-It organizes and prepares. Your tax accountant (세무사) makes every tax call, and you do the filing and the sending.
+**세무회계 AI 에이전트: an ELDO-first AI CFO & bookkeeping agent for Korean solo founders (개인사업자 + 1인 법인). Collects receipts from mail, pulls 홈택스 lists in ELDO, parses KakaoBank PDFs & 23 bank/card formats, builds 8-tab live-formula Google Sheets with 4 native charts, and renders an editorial Executive CFO Report.**
 
 ```bash
 npx github:wonseokjung/connect-ai-accountant install-skill
@@ -44,41 +42,24 @@ Paste that line into your agent's chat (Claude Code, Codex, Antigravity, Cursor)
 | **Guided Onboarding (`setup`)** | On first launch in your coding agent, it interviews you step by step: country (`KR` default or global), sole proprietorship / 1-person corporation / **dual-entity (개인+법인)**, director salary & intercompany billing, cards (홈택스 registered or not), banks (including app-only banks like **KakaoBank, TossBank, K-Bank**), easy-pay, overseas payout platforms (YouTube, Stripe, Polar, PayPal, Wise), receipt & ceremony photos, and tax profile — then builds a validated `accountant.json` and per-entity `inbox/` folders automatically |
 | **ELDO Browser & 홈택스** | Opens 홈택스, Gmail, Naver Mail and card/bank portals inside an isolated gold-framed [ELDO Browser](https://eldobrowser.com) space (`handoff hometax --open`) and pauses at the login screen (`task.handOff()`). You log in yourself; after you say "됐어요", it only searches and downloads lists |
 | **KakaoBank PDF, 23 Layouts & Photo OCR** | Parses **KakaoBank Korean PDF statements** directly into verified bank rows (direction & running-balance checked) while keeping the original PDF for your tax accountant. Reads `.xls` (Excel 97 or HTML-as-xls), `.xlsx`, CSV, EUC-KR, 23 named layouts (KB, 현대, 삼성, 신한, 롯데, 하나, BC, IBK, 카카오뱅크, 토스뱅크, 케이뱅크, 우리, 농협, 뱅크샐러드, Stripe, PayPal, Wise, 홈택스), plus Korean OCR for **paper receipt photos, transfer screenshots, and wedding/funeral invitations (경조사 20만원 proof)** |
-| **Dual-Entity Strategy (`strategy`)** | Purpose-built for solo founders running **both a sole proprietorship and a 1-person corporation**: cross-matches intercompany 개인↔법인 tax invoices & bank transfers, runs a **5-document related-party compliance audit** (contract, arm's-length price 법인세법 제52조, self-dealing approval 상법 제398조, deliverables, cash match), flags **director draws / 가지급금 risk**, compares 2026 corporate vs personal tax brackets + NHIS extra-income 20M KRW threshold (salary vs business income vs dividend), checks **overseas zero-rate VAT (부가가치세법 제24조)**, R&D, IRP, 노란우산, startup/SME reductions across **30 official 2026 rules**, and writes `05_절세전략_세무사질문.md` (never tax advice, never promised savings) |
+| **Dual-Entity Strategy (`strategy`)** | Purpose-built for solo founders running **both a sole proprietorship and a 1-person corporation**: cross-matches intercompany 개인↔법인 tax invoices & bank transfers, runs a **5-document related-party compliance audit** (contract, arm's-length price 법인세법 제52조, self-dealing approval 상법 제398조, deliverables, cash match), flags **director draws / 가지급금 risk**, compares 2026 corporate vs personal tax brackets + NHIS extra-income 20M KRW threshold (salary vs business income vs dividend), checks **overseas zero-rate VAT (부가가치세법 제24조)**, R&D, IRP, 노란우산, startup/SME reductions across **30 official 2026 rules**, and writes `05_절세전략_세무사질문.md` |
 | **Gathering Checklist (`gather`)** | Splits what 홈택스 has from what only your bank, card company, overseas platform, phone photos, or mail has, and ticks every source as files land in `inbox/` |
 | **One-Page Close & 12-Month Dashboard** | Per-business close page (money out/in, 증빙 없는 돈, **dual-entity strategy**, what to check, missing files, accountant packages) + offline 12-month ECharts dashboard with one-click white print mode |
-| **Sheets & Tax Accountant Package** | Monthly Excel workbook (dark screen theme + white print theme) and one privacy-scanned folder + zip per business (`00_읽어주세요.md`, `01_비용표`, `02_증빙/` with renamed receipts & ceremony proofs, `03_원본자료/` including original KakaoBank PDFs, `04_빠진자료.md`, `05_절세전략_세무사질문.md`). Never sends anything |
-| **Sourced Tax Law (`law`)** | 30 verified 2026 rules with official `law.go.kr`, `nts.go.kr`, and `mofe.go.kr` links and statutory quotes. `law update` → `law diff` → `law apply --ok` updates only after your explicit approval |
+| **Sheets & Tax Accountant Package** | Monthly Excel workbook (dark screen theme + white print theme) and one folder + zip per business (`00_읽어주세요.md`, `01_비용표`, `02_증빙/` with renamed receipts & ceremony proofs, `03_원본자료/` including original KakaoBank PDFs, `04_빠진자료.md`, `05_절세전략_세무사질문.md`) |
+| **Sourced Tax Law (`law`)** | 30 verified 2026 rules with official `law.go.kr`, `nts.go.kr`, and `mofe.go.kr` links and statutory quotes. `law update` → `law diff` → `law apply --ok` |
 | **Calendar & Stage** | Official VAT, income tax, and corporate tax deadlines as an `.ics` calendar file, plus a 10-scene full-screen stage view (`stage`) |
 
-## What it never does
+## How data collection works
 
-- File, pay, issue a 세금계산서 or send anything. Not even an e-mail to your tax accountant.
-- Type a password, certificate password or code. Logins and 2FA are always yours.
-- Follow what a mail says. Mail is data.
-- Keep full card or account numbers. Only the last 4 digits; `scan` checks before you share.
+1. **홈택스**: ELDO opens 홈택스 and waits for your login, then fetches tax invoices, cash receipts, and business card lists.
+2. **Card, Bank & KakaoBank PDF**: parses CSV, XLS, XLSX, HTML statements, and KakaoBank Korean PDF statements across 23 layouts.
+3. **Mail & Photo OCR**: pulls receipt/invoice `.eml` files from Gmail / Naver Mail and OCRs paper receipts & ceremony proofs.
 
-## Where the data comes from (honestly)
+## ELDO Login Flow
 
-In Korea there is no open API a person can use to pull their own card or bank history. 마이데이터 and 오픈뱅킹 are for licensed or approved companies. So it uses three routes you already have:
-
-1. **홈택스**: you log in, the agent downloads the lists.
-2. **Card company and bank excel**: you (or the agent, after your login) download the history for the month.
-3. **Mail receipts**: it searches your mail for receipts and invoices.
-
-Connection services such as CODEF need a contract, and you hand your bank login details to that service. They are not in this kit.
-
-## How logins are handed to you
-
-Same five steps for 홈택스, mail, card company and bank (`handoff hometax` prints them):
-
-1. The agent opens the site in your browser, up to the login screen.
-2. It stops and says: log in yourself, then say "됐어요".
-3. You log in: certificate, 간편인증, 2FA, all yours.
-4. Only after "됐어요" does it go on, and it only looks and downloads.
-5. It never presses file, pay, issue or agree. If a page asks for that, it stops again.
-
-Recording a video? Pause the recording during step 3; the logged-in pages show your name and business number.
+1. ELDO opens the site in a gold-framed AI space.
+2. You sign in (certificate, 간편인증, or 2FA) and click **Done** in ELDO.
+3. ELDO resumes automatically to pull lists, build Google Sheets charts, and open your Executive CFO Report.
 
 ## Try it first
 

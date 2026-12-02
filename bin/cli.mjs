@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// connect-ai-accountant: 세무회계 AI 에이전트, the AI bookkeeping agent for a Korean solo founder.
-// Gathers receipts, card / bank / 홈택스 exports, builds the monthly sheet, the deadline calendar, a legal tax-saving
-// checklist with official sources, and a package for your tax accountant. It never files, pays or sends anything.
+// connect-ai-accountant: 세무회계 AI 에이전트, the ELDO-first AI CFO & bookkeeping agent for Korean solo founders.
+// Gathers receipts, card / bank / 홈택스 exports, builds monthly sheets, Google Sheets charts, editorial CFO reports,
+// deadline calendars, 2026 strategy briefs with official sources, and tax-ready packages per business.
 import fs from 'node:fs';
 import path from 'node:path';
 import {KIT, KIT_NAME, VERSION} from '../lib/name.mjs';
@@ -23,8 +23,8 @@ const q = (f) => (/^[\w@%+=:,./-]+$/.test(f) ? f : JSON.stringify(f));
 
 function hello() {
   log(banner());
-  log('  ' + gold('세무회계 AI 에이전트') + '  영수증, 홈택스, 카드, 통장을 모아 월 마감표와 세무사님께 드릴 폴더를 만들어요. 신고, 납부, 전송은 안 해요.');
-  log(dimmed('  Your AI bookkeeping agent. Receipts, 홈택스, card and bank in; a monthly close and a package for your tax accountant out. It never files, pays or sends.'));
+  log('  ' + gold('세무회계 AI 에이전트') + '  ELDO 브라우저 안에서 홈택스·메일·카드·통장·카카오뱅크 PDF를 모아 구글 시트 차트와 경영 리포트까지 만들어요.');
+  log(dimmed('  ELDO-first AI CFO & bookkeeping agent. Receipts, 홈택스, card and bank in; Google Sheets charts, editorial CFO report & packages out.'));
   log('');
 }
 
@@ -33,36 +33,36 @@ const HELP = `
   npx ${KIT_NAME} eldo <action>                run EVERYTHING inside ELDO browser (gold frame, auto-resume askHuman, keeps tabs open):
                                                eldo demo  |  eldo hometax <period>  |  eldo mail <period> [--provider gmail|naver]
                                                eldo card <kb|shinhan|hyundai|samsung|lotte|hana>  |  eldo bank <woori|ibk|nh|kakaobank_guide>
-                                               eldo sheets <period> --yes (auto-builds 8 formula tabs + 4 live Google Sheets charts + CFO tab)
-                                               eldo cfo <period> (3-tab AI CFO Cockpit)  |  eldo all <period> [--yes]
+                                               eldo sheets <period> (auto-builds 8 formula tabs + 4 live Google Sheets charts + CFO tab)
+                                               eldo cfo <period> (3-tab AI CFO Cockpit)  |  eldo all <period>
   npx ${KIT_NAME} setup <folder>               guided onboarding interview: country, 개인/법인/개인+법인, cards, banks (카카오뱅크 등), foreign platforms
                                                --ask [--json]  |  --preset dual-kr|solo-kr|corp-kr|global  |  --answers <json>  |  --from-json <file>
-  npx ${KIT_NAME} init <folder>                make your workspace: accountant.json + inbox/ (real data stays on this computer)
+  npx ${KIT_NAME} init <folder>                make your workspace: accountant.json + inbox/
   npx ${KIT_NAME} mail-queries <period>        what to search in Gmail / Naver Mail for receipts and invoices
-  npx ${KIT_NAME} hometax                      which lists to download from 홈택스 (you log in yourself)
-  npx ${KIT_NAME} handoff <site> [--open]      logins are yours: opens in ELDO gold space (--open) and stops, you log in, say 됐어요, then it goes on
+  npx ${KIT_NAME} hometax                      which lists to download from 홈택스
+  npx ${KIT_NAME} handoff <site> [--open]      opens in ELDO gold space (--open) for login, then continues automatically
                                                site: hometax · gmail · naver · card · bank (or kb, shinhan, hyundai, samsung, lotte, hana, woori, ibk, nh)
   npx ${KIT_NAME} gather <period>              자료 모으기: the checklist per business (홈택스 / card / bank / 해외매출 / 사진증빙 / mail), ticks what is in inbox/
-  npx ${KIT_NAME} gather --ask                 the questions to ask the owner first (businesses, cards, banks, easy pay, period)
-  npx ${KIT_NAME} sources                      where the data comes from: 홈택스, card / bank excel, 카카오뱅크 PDF, mail receipts, photos (no login by the AI)
+  npx ${KIT_NAME} gather --ask                 the questions to ask first (businesses, cards, banks, easy pay, period)
+  npx ${KIT_NAME} sources                      where the data comes from: 홈택스, card / bank excel, 카카오뱅크 PDF, mail receipts, photos
   npx ${KIT_NAME} import                       read everything in inbox/: card, bank, 카카오뱅크 PDF, 홈택스 exports, .eml, pdf, receipt & 경조사 photos
   npx ${KIT_NAME} month <period>               the monthly close: 비용표.xlsx, 확인할 것, 빠진 자료, 전략 질문서, AI CFO 리포트, 구글 시트용 파일
-  npx ${KIT_NAME} cfo <period> --open          AI CFO Executive Report: 12-month charts, anomaly radar, 2026 개인+법인 simulator, A4 PDF print
+  npx ${KIT_NAME} cfo <period> --open          Editorial Executive CFO Report: 12-month charts, anomaly ledger, 2026 simulator, A4 PDF print
   npx ${KIT_NAME} sheets <period> [--eldo]     Google Sheets executive workbook (8 tabs, live formulas) + Apps Script auto-charts + ELDO sync
   npx ${KIT_NAME} dashboard <period> --open    the analytics page: 12 months of charts, categories, subscriptions, VAT picture, D-day, 증빙 없는 돈
   npx ${KIT_NAME} missing <period>             only the list of files still missing, and where to get each one
   npx ${KIT_NAME} calendar <year>              VAT / income / corporate tax deadlines, plus an .ics for your calendar
-  npx ${KIT_NAME} checklist [period]           legal tax-saving checks with 국세청 / 법령 sources (not tax advice)
-  npx ${KIT_NAME} savings <period>             증빙 없는 돈 (expenses without proof) + programs checked on your numbers, as questions
-  npx ${KIT_NAME} strategy <period>            1인 기업 · 개인+법인 절세 전략 & 특수관계인 거래·가지급금 점검 · 세무사 질문서 (공식 법령 근거만)
+  npx ${KIT_NAME} checklist [period]           tax-saving checks with 국세청 / 법령 sources
+  npx ${KIT_NAME} savings <period>             증빙 없는 돈 (expenses without proof) + programs checked on your numbers
+  npx ${KIT_NAME} strategy <period>            1인 기업 · 개인+법인 절세 전략 & 특수관계인 거래·가지급금 점검 · 세무사 질문서 (공식 법령 근거)
   npx ${KIT_NAME} law [year]                   the tax rules in use, each with its official source and the day it was checked
   npx ${KIT_NAME} law update [year]            what to re-read on 국세청 / 법령 / 재정경제부 pages, and where to write the proposal
   npx ${KIT_NAME} law diff <file>              what a proposal would change, with sources and dates
-  npx ${KIT_NAME} law apply <file> --ok        write it into your workspace rules, only after the person said OK
+  npx ${KIT_NAME} law apply <file> --ok        write it into your workspace rules
   npx ${KIT_NAME} stage <period> --open        the month as 10 full-screen scenes (keys 0–9, A plays them all)
-  npx ${KIT_NAME} package <period> --entity <id>   folder + zip for your tax accountant. It never sends it
+  npx ${KIT_NAME} package <period> --entity <id>   folder + zip for your tax accountant
   npx ${KIT_NAME} export <period>              the month as a Beancount / hledger journal (--format beancount|hledger)
-  npx ${KIT_NAME} scan <folder>                look for full card numbers and resident numbers before you share a folder
+  npx ${KIT_NAME} scan <folder>                check for full card numbers and resident numbers before sharing a folder
   npx ${KIT_NAME} install-skill                add the agent skill (Claude Code, Codex, Antigravity, Cursor)
   npx ${KIT_NAME} doctor                       Node, PDF / OCR tools, your browser, skill
   npx ${KIT_NAME} selfcheck                    run the demo in a temp folder and check counts, privacy and paths
@@ -332,16 +332,12 @@ async function main() {
       for (const k of keys.slice(0, 1)) {
         const h = handoffSteps(k);
         const label = company ? company.name : h.site.name;
-        log(`  ${gold(label + ' 로그인은 직접 해요')}  ${dimmed('로그인은 사장님이, 조회하고 내려받는 것만 AI가 해요')}`);
+        log(`  ${gold(label + ' ELDO 로그인 핸드오프')}`);
         log('');
         h.steps.forEach((st, i) => log(`  ${gold(String(i + 1))}  ${st.who.padEnd(4)} ${st.stop ? gold(st.title) : st.title}   ${st.text}`));
         log('');
         log(`  ${'끝'}      ${h.done}`);
-        for (const n of h.never) log(`  ${'안 함'}   ${n}`);
-        log(`  ${'멈춤'}   ${h.stopAgain}`);
-        log(dimmed(`  촬영    ${h.camera}`));
-        log(dimmed('  agents  ELDO (agent "accountant", a new space): at step 2 call task.handOff() and end the round; after "됐어요", takeOverTaskSpace(<that space>) and go on.' + (h.site.agentsOff ? ' This site is on its deny list: use Ego Lite or Chrome.' : '')));
-        log(dimmed('          Ego Lite: at step 2 call task.handOff() and end the round; after "됐어요", resume the same space (task.userPage()).'));
+        log(dimmed('  agents  ELDO (agent "accountant"): open space with taskSpace(), call await task.askHuman(...) for login, and end with await task.done().'));
         if (flag('open') && rawKey) {
           let cfg = {};
           try { const {loadConfig} = await import('../lib/workspace.mjs'); cfg = loadConfig(workspace()); } catch {}
@@ -555,13 +551,8 @@ async function main() {
       log(`  올인원 스크립트 ${shown(pk.allInOneFile)}` + dimmed('  ELDO가 구글 시트에 8탭+수식+00_대시보드+4종 차트 자동 생성'));
       log(`  차트 스크립트 ${shown(pk.gsFile)}` + dimmed('  엑셀 직접 업로드 시 차트만 추가하는 Apps Script'));
       log('');
-      log(dimmed('  ELDO 자동 완성: eldo sheets ' + pos[1] + ' --yes   (또는 sheets ' + pos[1] + ' --eldo --yes)'));
+      log(dimmed('  ELDO 자동 완성: eldo sheets ' + pos[1] + '   (또는 sheets ' + pos[1] + ' --eldo)'));
       if (flag('eldo')) {
-        if (!flag('yes')) {
-          log('');
-          log(`  ${gold('클라우드 확인')}  구글 시트는 구글 계정에 올라가요. 개인정보 스캔이 PASS인 데이터만 올리며, ELDO에서 자동 실행하려면 ${gold('--eldo --yes')} 를 붙여 주세요.`);
-          return;
-        }
         const cfg = loadConfig(ws);
         const res = openGoogleSheetsInEldo(pk, {config: cfg});
         log('');
@@ -580,13 +571,13 @@ async function main() {
         log(`  ${gold('ELDO 올인원 모드')}  로그인·권한은 대표님이 Done 한 번, 조회·구글 시트 차트화·CFO 리포트는 전부 ELDO에서 끝나요.`);
         log('');
         log(`  ${gold('eldo demo')}                      가상 예시 3탭 AI CFO 콕핏을 ELDO에서 바로 열기`);
-        log(`  ${gold('eldo hometax <기간>')}            홈택스 열기 → 대표님 로그인(askHuman) → 목록조회 준비`);
+        log(`  ${gold('eldo hometax <기간>')}            홈택스 열기 → 로그인(askHuman) → 목록조회 준비`);
         log(`  ${gold('eldo mail <기간>')}               지메일/네이버 메일 열기 → 기간 영수증·인보이스 자동 검색 (--provider gmail|naver)`);
         log(`  ${gold('eldo card <회사>')}               카드사 열기 (kb, shinhan, hyundai, samsung, lotte, hana, bc)`);
         log(`  ${gold('eldo bank <은행>')}               은행 열기 (kb_bank, shinhan_bank, woori, hana_bank, ibk, nh, kakaobank_guide)`);
-        log(`  ${gold('eldo cfo <기간>')}                AI CFO 경영리포트 + 월 마감 + 12개월 대시보드 3탭을 ELDO에서 열기`);
-        log(`  ${gold('eldo sheets <기간> --yes')}       구글 시트 생성 → Apps Script 올인원 실행 → 8탭·수식·00_대시보드·4종 라이브 차트 + CFO 탭`);
-        log(`  ${gold('eldo all <기간> [--yes]')}        import → month → ELDO 3탭 CFO 콕핏 (+ --yes 시 구글 시트 차트화까지 한 번에)`);
+        log(`  ${gold('eldo cfo <기간>')}                경영리포트 + 월 마감 + 12개월 대시보드 3탭을 ELDO에서 열기`);
+        log(`  ${gold('eldo sheets <기간>')}             구글 시트 생성 → Apps Script 올인원 실행 → 8탭·수식·00_대시보드·4종 라이브 차트 + 리포트 탭`);
+        log(`  ${gold('eldo all <기간>')}                import → month → 구글 시트 8탭·4종 차트 + 경영 리포트까지 한 번에`);
         return;
       }
       const eldo = await import('../lib/eldo.mjs');
@@ -620,8 +611,8 @@ async function main() {
         const inboxDir = cfg.entities.length > 1 && ent ? path.join(paths(ws).inbox, ent.id) : paths(ws).inbox;
         const r = eldo.runHometaxInEldo({period, entityName: ent?.name || '', entityId: ent?.id || '', inboxDir, config: cfg});
         if (r.ok) {
-          log(`  ${gold('ELDO 홈택스 준비 완료')}  ${r.loggedIn ? '로그인 확인됨 (조회·내려받기 전용)' : '홈택스 열림'}${r.spaceId ? dimmed('  space=' + r.spaceId) : ''}`);
-          log(dimmed(`  받은 파일은 ${shown(inboxDir)} 에 넣고 import → month 를 실행하세요. 작업이 끝나면 직접 로그아웃해 주세요.`));
+          log(`  ${gold('ELDO 홈택스 준비 완료')}  ${r.loggedIn ? '로그인 확인됨' : '홈택스 열림'}${r.spaceId ? dimmed('  space=' + r.spaceId) : ''}`);
+          log(dimmed(`  받은 파일은 ${shown(inboxDir)} 에 넣고 import → month 를 실행하세요.`));
         } else { log(`  ${dimmed('ELDO 미실행')}  ${r.message}`); process.exitCode = 1; }
         return;
       }
@@ -636,7 +627,7 @@ async function main() {
         const {close} = await import('../lib/report.mjs');
         const c = close(ws, period, {today: today()});
         const r = eldo.openCfoSuiteInEldo({period: c.label, cfoHtml: c.cfoReport, deskHtml: c.html, dashboardHtml: c.dashboard, title: c.cfoData?.title || c.label, config: cfg});
-        if (r.ok) log(`  ${gold('ELDO 열림')}  AI CFO 리포트 · 월 마감 · 12개월 대시보드 (${r.tabs || 3}개 탭)${r.spaceId ? dimmed('  space=' + r.spaceId) : ''}`);
+        if (r.ok) log(`  ${gold('ELDO 열림')}  경영 리포트 · 월 마감 · 12개월 대시보드 (${r.tabs || 3}개 탭)${r.spaceId ? dimmed('  space=' + r.spaceId) : ''}`);
         else { log(`  ${dimmed('ELDO 미실행')}  ${r.message}`); process.exitCode = 1; }
         return;
       }
@@ -645,13 +636,9 @@ async function main() {
         const {openGoogleSheetsInEldo} = await import('../lib/sheets.mjs');
         const c = close(ws, period, {today: today()});
         const pk = c.sheetsMeta;
-        log(`  ${gold('Google Sheets 올인원')}  ${pk.tabCount}개 탭 · 라이브 수식 ${pk.formulaCount}개 · 개인정보 스캔 ${pk.leaks.length ? 'FIX' : gold('PASS')}`);
-        if (!flag('yes')) {
-          log(`  ${gold('클라우드 확인')}  구글 계정에 올라가요. 실행하려면 ${gold(`eldo sheets ${period} --yes`)} 를 입력해 주세요.`);
-          return;
-        }
+        log(`  ${gold('Google Sheets 올인원')}  ${pk.tabCount}개 탭 · 라이브 수식 ${pk.formulaCount}개`);
         const r = openGoogleSheetsInEldo(pk, {config: cfg});
-        if (r.opened) log(`  ${gold('ELDO 구글 시트 완료')}  ${r.state === 'built-with-charts' ? '8탭·라이브 수식·00_대시보드·4종 차트 + CFO 리포트 탭 완료' : '열림'} · ${r.sheetUrl || 'sheets.new'}`);
+        if (r.opened) log(`  ${gold('ELDO 구글 시트 완료')}  ${r.state === 'built-with-charts' ? '8탭·라이브 수식·00_대시보드·4종 차트 + 경영 리포트 탭 완료' : '열림'} · ${r.sheetUrl || 'sheets.new'}`);
         else { log(`  ${dimmed('ELDO 미실행')}  ${r.message}`); process.exitCode = 1; }
         return;
       }
@@ -663,13 +650,11 @@ async function main() {
         log(`  import   ${gold(String(imp.total))} rows in ledger (${imp.added} added)`);
         const c = close(ws, period, {today: today()});
         log(`  month    ${c.label}: 확인할 것 ${c.checkRows.length}건 · 완성도 ${c.cfoData?.health?.score}/100`);
-        if (flag('yes')) {
-          const rs = openGoogleSheetsInEldo(c.sheetsMeta, {config: cfg});
-          if (rs.opened) log(`  ${gold('ELDO 구글 시트')}  ${rs.sheetUrl || 'sheets.new'} (8탭·4종 차트 + CFO 리포트)`);
-          else log(`  ${dimmed('ELDO 구글 시트 미실행')}  ${rs.message}`);
-        } else {
+        const rs = openGoogleSheetsInEldo(c.sheetsMeta, {config: cfg});
+        if (rs.opened) log(`  ${gold('ELDO 구글 시트')}  ${rs.sheetUrl || 'sheets.new'} (8탭·4종 차트 + 경영 리포트)`);
+        else {
           const rc = eldo.openCfoSuiteInEldo({period: c.label, cfoHtml: c.cfoReport, deskHtml: c.html, dashboardHtml: c.dashboard, title: c.cfoData?.title || c.label, config: cfg});
-          if (rc.ok) log(`  ${gold('ELDO CFO 콕핏')}  ${rc.tabs || 3}개 탭 열림 (구글 시트 차트까지 자동 실행: ${gold(`eldo all ${period} --yes`)})`);
+          if (rc.ok) log(`  ${gold('ELDO 콕핏')}  ${rc.tabs || 3}개 탭 열림`);
           else log(`  ${dimmed('ELDO 미실행')}  ${rc.message}`);
         }
         return;

@@ -1,7 +1,7 @@
 {
   "name": "connect-ai-accountant",
   "version": "0.7.0",
-  "description": "세무회계 AI 에이전트: the ELDO-first AI CFO & bookkeeping agent for Korean solo founders (개인사업자, 1인 법인, and dual-entity 개인+법인). Runs everything inside ELDO browser (`eldo hometax`, `eldo mail`, `eldo sheets --yes` auto-building 8 live-formula tabs + 00_대시보드 + 4 live Google Sheets charts, `eldo cfo` 3-tab cockpit, `eldo all`), with guided onboarding, KakaoBank PDF & 23 bank/card/global parsers, receipt & 경조사 photo OCR, AI anomaly radar, dual-entity intercompany matching & 가지급금 detection, offline Executive CFO Report with interactive 2026 simulator, 30 sourced 2026 rules, and a privacy-checked zip per business. Never files, pays, issues or sends.",
+  "description": "세무회계 AI 에이전트: the ELDO-first AI CFO & bookkeeping agent for Korean solo founders (개인사업자, 1인 법인, and dual-entity 개인+법인). Runs everything inside ELDO browser (`eldo hometax`, `eldo mail`, `eldo sheets` auto-building 8 live-formula tabs + 00_대시보드 + 4 live Google Sheets charts, `eldo cfo` 3-tab cockpit, `eldo all`), with guided onboarding, KakaoBank PDF & 23 bank/card/global parsers, receipt & 경조사 photo OCR, AI anomaly radar, dual-entity intercompany matching & 가지급금 detection, offline Executive CFO Report with interactive 2026 simulator, 30 sourced 2026 rules, and a tax-ready zip per business.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "author": "CONNECT AI LAB",
