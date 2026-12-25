@@ -286,6 +286,13 @@ test('2027: the 1.3% card-sales credit runs to the end of 2027, and a 간이과�
   assert.equal(read.filter((x) => /간이과세자는 이렇게 빼지 않아요/.test(x)).length, 1);
 });
 
+test('Windows: PATH is searched for eldo.exe / eldo.cmd, a .cmd path with a space is quoted, npm\'s shell script is passed over', async () => {
+  const {windowsFind} = await import('../lib/browser.mjs');
+  const dir = 'C:\\Users\\홍 길동\\AppData\\Roaming\\npm';
+  const have = new Set([`${dir}\\eldo`, `${dir}\\eldo.cmd`]);
+  assert.deepEqual(windowsFind('eldo', {Path: `C:\\Windows;${dir}`}, (p) => have.has(p)), {file: `"${dir}\\eldo.cmd"`, args: [], shell: true, path: `${dir}\\eldo.cmd`});
+  assert.equal(windowsFind('eldo', {Path: 'C:\\Windows'}, (p) => have.has(p)), null);
+});
 
 test('month page: the 확인할 것 heading, the top tile, the rows, the xlsx sheet and the terminal all count the same list (11-27 bug: heading 6, table 8)', async () => {
   const {close} = await import('../lib/report.mjs');
