@@ -275,6 +275,11 @@ test('2027: the 1.3% card-sales credit runs to the end of 2027, and a 간이과�
   assert.match(law.rule(r, 'card-sales-credit').value, /1\.3%.*1천만원.*2027년 12월 31일까지/);
   assert.equal(r.changes.find((c) => c.id === 'card-sales-credit-2027').effective, '2028-01-01');
   assert.ok(r.changes.some((c) => c.id === 'startup-exemption-2027' && c.effective === '2027-01-01'));
+  assert.match(law.rule(r, 'startup-exemption').value, /2027년 1월 1일 이후 시행분.*50 · 60 · 70%/);
+  const {programs} = await import('../lib/savings.mjs');
+  const ask = (startedOn) => JSON.stringify(programs({ents: [{id: 'a', name: 'A', type: '개인일반', profile: {startedOn, region: '수도권밖', youthFounder: false, cardSales: true}}], summary: [], flagCount: () => 0, period: '2027-02', rules: r, missed: []}));
+  assert.match(ask('2027-01-10'), /2027년 이후 창업[^"]*50 · 60 · 70%/);
+  assert.doesNotMatch(ask('2027-01-10'), /지금 1\.3%/);
   const {dashboardData} = await import('../lib/dashboard.mjs');
   const ws = tmp('simple');
   cli('demo', '--out', ws, '--today', '2026-11-05');
