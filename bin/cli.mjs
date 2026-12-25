@@ -82,12 +82,13 @@ function workspace() {
   if (!fs.existsSync(path.join(root, 'accountant.json'))) throw new Error(`No accountant.json in ${shown(root)}.\n  Make one: ${RUN} init <folder>   then use --ws <folder> (or run inside it).`);
   return root;
 }
-const today = () => opt('today') || new Date().toISOString().slice(0, 10);
+// your clock, not UTC (sv-SE prints 2026-12-25): at 08:00 in Seoul a deadline that passed yesterday is not "today"
+const today = () => opt('today') || new Date().toLocaleDateString('sv-SE');
 
 async function openFile(f) {
   const {spawn} = await import('node:child_process');
   const c = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'explorer' : 'xdg-open';
-  try { spawn(c, [f], {detached: true, stdio: 'ignore'}).unref(); } catch {}
+  try { const p = spawn(c, [f], {detached: true, stdio: 'ignore'}); p.on('error', () => {}); p.unref(); } catch {}
 }
 
 function printClose(c) {
@@ -269,7 +270,7 @@ async function main() {
     case 'mail-queries': {
       hello();
       const {mailQueries} = await import('../lib/guides.mjs');
-      const m = mailQueries(pos[1] || new Date().toISOString().slice(0, 7));
+      const m = mailQueries(pos[1] || new Date().toLocaleDateString('sv-SE').slice(0, 7));
       log(`  Gmail search (${m.period.label})`);
       for (const s of m.gmail) log(`    ${gold(s)}`);
       log('');

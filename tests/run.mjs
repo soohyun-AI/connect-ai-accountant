@@ -259,6 +259,15 @@ test('every command we print can be typed: GitHub, open to npm 12, never the npm
   assert.match(cli('month', '2026-10', '--ws', tmp('none')).stderr, /npx --allow-git=root github:wonseokjung\/connect-ai-accountant init/);
 });
 
+test('D-day: today is the day on your clock, so a deadline that passed yesterday in Seoul is gone at 08:30', async (t) => {
+  const {dashboardData} = await import('../lib/dashboard.mjs');
+  const ws = tmp('clock');
+  cli('demo', '--out', ws, '--today', '2026-11-05');
+  const tz = process.env.TZ; process.env.TZ = 'Asia/Seoul';
+  t.mock.timers.enable({apis: ['Date'], now: Date.parse('2027-01-25T23:30:00Z')}); // 01-26 08:30 in Seoul
+  try { const d = dashboardData(ws, '2026-10'); assert.equal(d.today, '2027-01-26'); assert.ok(!d.scopes.all.deadlines.some((x) => x.date === '2027-01-25')); }
+  finally { t.mock.timers.reset(); if (tz === undefined) delete process.env.TZ; else process.env.TZ = tz; }
+});
 
 
 
