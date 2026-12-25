@@ -525,6 +525,29 @@ test('세법 파일: every rule has an official source and a quote; a proposal n
   assert.ok(vat);
 });
 
+test('세법 파일: a rule applied before a kit update gives way to the newer kit rule; one applied after still wins', async () => {
+  const law = await import('../lib/law.mjs');
+  const src = [{name: '부가가치세법 제46조', url: 'https://www.law.go.kr/법령/부가가치세법/제46조'}];
+  const rule = (value) => ({id: 'card-sales-credit', title: '신용카드 등 발행세액공제', value, law: '부가가치세법 제46조', sources: src, quote: 'q', verified: true});
+  const change = {id: 'card-sales-credit-2027', title: '2027년부터 줄어요', before: '1.3%', after: '1%', effective: '2027-01-01', sources: src};
+  const old = {year: 2026, checked: '2026-12-01', rules: [rule('1.3% (2026년 12월 31일까지)')], changes: [change]};
+  const ws = tmp('law-old');
+  fs.mkdirSync(path.join(ws, 'rules'), {recursive: true});
+  const f = path.join(ws, 'rules', '2026.json');
+  fs.writeFileSync(f, JSON.stringify(old)); // what an older version of the kit wrote: the date only at the top
+  const r = law.loadRules(2027, {ws});
+  assert.match(law.rule(r, 'card-sales-credit').value, /2027년 12월 31일까지/);
+  assert.equal(r.changes.find((c) => c.id === 'card-sales-credit-2027').effective, '2028-01-01');
+  // applying something else later does not make the old rule look new
+  assert.equal(law.applyRules(ws, {year: 2026, checked: '2027-03-01', changes: [{id: 'n1', title: 't', before: 'a', after: 'b', sources: src}]}, {ok: true}).applied, true);
+  const later = law.loadRules(2027, {ws});
+  assert.match(law.rule(later, 'card-sales-credit').value, /2027년 12월 31일까지/);
+  assert.ok(later.changes.some((c) => c.id === 'n1'));
+  // the person's own newer check wins over the kit
+  assert.equal(law.applyRules(ws, {year: 2026, checked: '2027-03-02', rules: [rule('내가 새로 확인한 값')]}, {ok: true}).applied, true);
+  assert.equal(law.rule(law.loadRules(2027, {ws}), 'card-sales-credit').value, '내가 새로 확인한 값');
+});
+
 test('savings: money without proof is summed, programs are questions with sources, never a promised amount', () => {
   const out = tmp('sv');
   cli('demo', '--out', out, '--today', '2026-11-05');
