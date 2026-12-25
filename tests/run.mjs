@@ -269,6 +269,22 @@ test('D-day: today is the day on your clock, so a deadline that passed yesterday
   finally { t.mock.timers.reset(); if (tz === undefined) delete process.env.TZ; else process.env.TZ = tz; }
 });
 
+test('2027: the 1.3% card-sales credit runs to the end of 2027, and a 간이과세자 is told the VAT picture is not their formula', async () => {
+  const law = await import('../lib/law.mjs');
+  const r = law.loadRules(2027);
+  assert.match(law.rule(r, 'card-sales-credit').value, /1\.3%.*1천만원.*2027년 12월 31일까지/);
+  assert.equal(r.changes.find((c) => c.id === 'card-sales-credit-2027').effective, '2028-01-01');
+  assert.ok(r.changes.some((c) => c.id === 'startup-exemption-2027' && c.effective === '2027-01-01'));
+  const {dashboardData} = await import('../lib/dashboard.mjs');
+  const ws = tmp('simple');
+  cli('demo', '--out', ws, '--today', '2026-11-05');
+  const f = path.join(ws, 'accountant.json');
+  const cfg = JSON.parse(fs.readFileSync(f, 'utf8'));
+  cfg.entities.find((e) => String(e.type).startsWith('개인')).type = '개인간이';
+  fs.writeFileSync(f, JSON.stringify(cfg));
+  const read = dashboardData(ws, '2026-10', {today: '2026-11-05'}).scopes.all.read.vat;
+  assert.equal(read.filter((x) => /간이과세자는 이렇게 빼지 않아요/.test(x)).length, 1);
+});
 
 
 test('month page: the 확인할 것 heading, the top tile, the rows, the xlsx sheet and the terminal all count the same list (11-27 bug: heading 6, table 8)', async () => {
