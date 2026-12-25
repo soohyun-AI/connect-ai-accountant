@@ -244,9 +244,23 @@ test('install-skill into a temporary home, then remove it', () => {
 
 test('help lists every command and ELDO skill workflow', () => {
   const r = cli('help');
-  for (const c of ['demo', 'eldo', 'setup', 'init', 'mail-queries', 'hometax', 'handoff', 'import', 'month', 'cfo', 'sheets', 'missing', 'calendar', 'checklist', 'savings', 'strategy', 'package', 'export', 'scan', 'install-skill', 'doctor', 'selfcheck']) assert.match(r.stdout, new RegExp(`npx connect-ai-accountant ${c}\\b`), c);
+  for (const c of ['demo', 'eldo', 'setup', 'init', 'mail-queries', 'hometax', 'handoff', 'import', 'month', 'cfo', 'sheets', 'missing', 'calendar', 'checklist', 'savings', 'strategy', 'package', 'export', 'scan', 'install-skill', 'doctor', 'selfcheck']) assert.match(r.stdout, new RegExp(`  connect-ai-accountant ${c}\\b`), c);
   assert.match(fs.readFileSync(path.join(KIT, 'skill', 'SKILL.md'), 'utf8'), /ELDO-First Automation/);
 });
+
+test('every command we print can be typed: GitHub, open to npm 12, never the npm name nobody published', () => {
+  const read = (d) => fs.readdirSync(path.join(KIT, d), {recursive: true}).filter((f) => /\.(md|mjs|html)$/.test(f)).map((f) => path.join(d, f));
+  for (const f of ['README.md', 'README.ko.md', ...['bin', 'lib', 'skill', 'docs'].flatMap(read)]) {
+    if (!fs.existsSync(path.join(KIT, f))) continue;
+    const t = fs.readFileSync(path.join(KIT, f), 'utf8');
+    assert.ok(!/npx (connect-ai-accountant|\$\{KIT_NAME\}|github:)/.test(t), f);
+  }
+  assert.match(cli('help').stdout, /means: npx --allow-git=root github:wonseokjung\/connect-ai-accountant/);
+  assert.match(cli('month', '2026-10', '--ws', tmp('none')).stderr, /npx --allow-git=root github:wonseokjung\/connect-ai-accountant init/);
+});
+
+
+
 
 test('month page: the 확인할 것 heading, the top tile, the rows, the xlsx sheet and the terminal all count the same list (11-27 bug: heading 6, table 8)', async () => {
   const {close} = await import('../lib/report.mjs');

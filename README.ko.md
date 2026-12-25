@@ -10,10 +10,10 @@
 **세무회계 AI 자동화 에이전트예요. ELDO 브라우저 안에서 홈택스·메일 영수증 수집부터 카카오뱅크 PDF·카드·통장 정리, 구글 시트 8탭·4종 차트, 순백 에디토리얼 경영 리포트, 세무사 전달팩까지 한 번에 끝내요.**
 
 ```bash
-npx github:wonseokjung/connect-ai-accountant install-skill
+npx --allow-git=root github:wonseokjung/connect-ai-accountant install-skill
 ```
 
-Claude Code, Codex, Antigravity, Cursor 채팅창에 이 한 줄 붙여 넣고 설치해 달라고 하세요. 그다음에 새 채팅에서 이렇게 말해 보시면 돼요. "지난달 마감해 줘. 영수증 모으고 홈택스 자료 받고 세무사님께 드릴 자료까지." 키트는 Node.js 20 이상만 있으면 돌아가요. API 키도 필요 없어요.
+Claude Code, Codex, Antigravity, Cursor 채팅창에 이 한 줄 붙여 넣고 설치해 달라고 하세요. 그다음에 새 채팅에서 이렇게 말해 보시면 돼요. "지난달 마감해 줘. 영수증 모으고 홈택스 자료 받고 세무사님께 드릴 자료까지." 키트는 Node.js 20 이상이랑 [Git](https://git-scm.com)만 있으면 돌아가요. API 키도 필요 없어요.
 
 <p align="center"><img src="docs/shots/cfo_report.jpg" width="100%" alt="AI CFO 경영 리포트 — 12개월 현금흐름, 카테고리, 개인 vs 법인, 부가세 시각화"></p>
 <p align="center"><sub><b>NEW v0.6 · AI CFO 경영 리포트</b> (지어낸 예시 데이터): 장부·증빙 정리 완성도 점수, 12개월 현금흐름·카테고리·개인 vs 법인·부가세 차트, 원클릭 세무사 질문서 복사, A4 PDF 인쇄, <b>구글 시트용 수식 8탭(.xlsx) + 자동 차트 Apps Script(.gs)</b>까지 한 번에 만들어 줘요.</sub></p>
@@ -67,7 +67,7 @@ Claude Code, Codex, Antigravity, Cursor 채팅창에 이 한 줄 붙여 넣고 �
 ## 먼저 한번 해 보세요
 
 ```bash
-npx github:wonseokjung/connect-ai-accountant demo
+npx --allow-git=root github:wonseokjung/connect-ai-accountant demo
 ```
 
 예시 데이터로 한 달 마감을 처음부터 끝까지 돌려 봐요. 1인 디자인 스튜디오(개인사업자) 하나, 소프트웨어 구독 서비스(법인) 하나예요. 카드 내역, EUC-KR 통장 내역, 홈택스 목록 여섯 개, 저장한 메일 일곱 개가 들어 있어요. 메일 중 하나는 PDF 인보이스가 붙어 있고, 하나는 카드 번호를 다시 넣으라는 수상한 메일이에요. 그건 따라 하지 않고 자료로만 읽고 빼요. 이름이랑 숫자는 전부 지어낸 거예요.
@@ -77,7 +77,7 @@ npx github:wonseokjung/connect-ai-accountant demo
 <!-- team:start -->
 ## CONNECT AI LAB의 AI 에이전트 팀 (14) · ELDO 브라우저
 
-AI 에이전트를 오픈소스로 하나씩 만들고 있어요. 필요한 에이전트부터 데려가 쓰거나, [ELDO 브라우저](https://eldobrowser.com)와 [`wonseokjung/eldo`](https://github.com/wonseokjung/eldo)로 14종 전체를 한 번에 설치할 수 있어요 (`npx github:wonseokjung/eldo`).
+AI 에이전트를 오픈소스로 하나씩 만들고 있어요. 필요한 에이전트부터 데려가 쓰거나, [ELDO 브라우저](https://eldobrowser.com)와 [`wonseokjung/eldo`](https://github.com/wonseokjung/eldo)로 14종 전체를 한 번에 설치할 수 있어요 (`npx --allow-git=root github:wonseokjung/eldo`).
 
 <table>
 <tr><td width="34%" valign="top"><b>ELDO 브라우저 · 통합 허브</b><br><a href="https://eldobrowser.com"><code>eldobrowser.com</code></a> · <a href="https://github.com/wonseokjung/eldo"><code>eldo</code></a></td><td valign="top">AI 에이전트가 일하는 무료 브라우저(macOS 공증 · Windows). 로그인은 한 번, 실행은 AI 에이전트가 맡고 결제와 인증은 대표님께 넘겨요.</td></tr>
@@ -100,7 +100,7 @@ AI 에이전트를 오픈소스로 하나씩 만들고 있어요. 필요한 에�
 
 ---
 
-명령은 `npx github:wonseokjung/connect-ai-accountant help` 에 다 있어요. 에이전트가 따라 하는 순서는 [skill/SKILL.md](skill/SKILL.md) 에 있고요.
+명령은 `npx --allow-git=root github:wonseokjung/connect-ai-accountant help` 에 다 있어요. 에이전트가 따라 하는 순서는 [skill/SKILL.md](skill/SKILL.md) 에 있고요.
 
 라이선스는 MIT + Commons Clause예요. 코드는 다 공개돼 있는데, 판매는 안 되는 라이선스거든요. 내 사업에 마음껏 쓰고 고치고 나눠도 되고, 내 자료랑 결과물은 다 여러분들 거예요. 안 되는 건 하나예요. 이 도구 자체를 돈 받고 팔거나, 값어치가 전부 또는 거의 이 도구에서 나오는 유료 서비스를 만들어 파는 거요. 같이 쓰는 오픈소스(Beancount, Fava, hledger, invoice2data, Tesseract, poppler)랑 어떻게 쓰는지는 [NOTICE.md](NOTICE.md) 에 있어요.
 

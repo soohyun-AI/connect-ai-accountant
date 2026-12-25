@@ -4,7 +4,7 @@
 // deadline calendars, 2026 strategy briefs with official sources, and tax-ready packages per business.
 import fs from 'node:fs';
 import path from 'node:path';
-import {KIT, KIT_NAME, VERSION} from '../lib/name.mjs';
+import {KIT, KIT_NAME, VERSION, RUN} from '../lib/name.mjs';
 import {banner, gold, dimmed} from '../lib/banner.mjs';
 import {shown, maskPaths, setFullPaths} from '../lib/show.mjs';
 
@@ -29,43 +29,45 @@ function hello() {
 }
 
 const HELP = `
-  npx ${KIT_NAME} demo                         try it on invented sample data (two businesses, one month)
-  npx ${KIT_NAME} eldo <action>                run EVERYTHING inside ELDO browser (gold frame, auto-resume askHuman, keeps tabs open):
+  ${KIT_NAME} below means: ${RUN}
+
+  ${KIT_NAME} demo                         try it on invented sample data (two businesses, one month)
+  ${KIT_NAME} eldo <action>                run EVERYTHING inside ELDO browser (gold frame, auto-resume askHuman, keeps tabs open):
                                                eldo demo  |  eldo hometax <period>  |  eldo mail <period> [--provider gmail|naver]
                                                eldo card <kb|shinhan|hyundai|samsung|lotte|hana>  |  eldo bank <woori|ibk|nh|kakaobank_guide>
                                                eldo sheets <period> (auto-builds 8 formula tabs + 4 live Google Sheets charts + CFO tab)
                                                eldo cfo <period> (3-tab AI CFO Cockpit)  |  eldo all <period>
-  npx ${KIT_NAME} setup <folder>               guided onboarding interview: country, 개인/법인/개인+법인, cards, banks (카카오뱅크 등), foreign platforms
+  ${KIT_NAME} setup <folder>               guided onboarding interview: country, 개인/법인/개인+법인, cards, banks (카카오뱅크 등), foreign platforms
                                                --ask [--json]  |  --preset dual-kr|solo-kr|corp-kr|global  |  --answers <json>  |  --from-json <file>
-  npx ${KIT_NAME} init <folder>                make your workspace: accountant.json + inbox/
-  npx ${KIT_NAME} mail-queries <period>        what to search in Gmail / Naver Mail for receipts and invoices
-  npx ${KIT_NAME} hometax                      which lists to download from 홈택스
-  npx ${KIT_NAME} handoff <site> [--open]      opens in ELDO gold space (--open) for login, then continues automatically
+  ${KIT_NAME} init <folder>                make your workspace: accountant.json + inbox/
+  ${KIT_NAME} mail-queries <period>        what to search in Gmail / Naver Mail for receipts and invoices
+  ${KIT_NAME} hometax                      which lists to download from 홈택스
+  ${KIT_NAME} handoff <site> [--open]      opens in ELDO gold space (--open) for login, then continues automatically
                                                site: hometax · gmail · naver · card · bank (or kb, shinhan, hyundai, samsung, lotte, hana, woori, ibk, nh)
-  npx ${KIT_NAME} gather <period>              자료 모으기: the checklist per business (홈택스 / card / bank / 해외매출 / 사진증빙 / mail), ticks what is in inbox/
-  npx ${KIT_NAME} gather --ask                 the questions to ask first (businesses, cards, banks, easy pay, period)
-  npx ${KIT_NAME} sources                      where the data comes from: 홈택스, card / bank excel, 카카오뱅크 PDF, mail receipts, photos
-  npx ${KIT_NAME} import                       read everything in inbox/: card, bank, 카카오뱅크 PDF, 홈택스 exports, .eml, pdf, receipt & 경조사 photos
-  npx ${KIT_NAME} month <period>               the monthly close: 비용표.xlsx, 확인할 것, 빠진 자료, 전략 질문서, AI CFO 리포트, 구글 시트용 파일
-  npx ${KIT_NAME} cfo <period> --open          Editorial Executive CFO Report: 12-month charts, anomaly ledger, 2026 simulator, A4 PDF print
-  npx ${KIT_NAME} sheets <period> [--eldo]     Google Sheets executive workbook (8 tabs, live formulas) + Apps Script auto-charts + ELDO sync
-  npx ${KIT_NAME} dashboard <period> --open    the analytics page: 12 months of charts, categories, subscriptions, VAT picture, D-day, 증빙 없는 돈
-  npx ${KIT_NAME} missing <period>             only the list of files still missing, and where to get each one
-  npx ${KIT_NAME} calendar <year>              VAT / income / corporate tax deadlines, plus an .ics for your calendar
-  npx ${KIT_NAME} checklist [period]           tax-saving checks with 국세청 / 법령 sources
-  npx ${KIT_NAME} savings <period>             증빙 없는 돈 (expenses without proof) + programs checked on your numbers
-  npx ${KIT_NAME} strategy <period>            1인 기업 · 개인+법인 절세 전략 & 특수관계인 거래·가지급금 점검 · 세무사 질문서 (공식 법령 근거)
-  npx ${KIT_NAME} law [year]                   the tax rules in use, each with its official source and the day it was checked
-  npx ${KIT_NAME} law update [year]            what to re-read on 국세청 / 법령 / 재정경제부 pages, and where to write the proposal
-  npx ${KIT_NAME} law diff <file>              what a proposal would change, with sources and dates
-  npx ${KIT_NAME} law apply <file> --ok        write it into your workspace rules
-  npx ${KIT_NAME} stage <period> --open        the month as 10 full-screen scenes (keys 0–9, A plays them all)
-  npx ${KIT_NAME} package <period> --entity <id>   folder + zip for your tax accountant
-  npx ${KIT_NAME} export <period>              the month as a Beancount / hledger journal (--format beancount|hledger)
-  npx ${KIT_NAME} scan <folder>                check for full card numbers and resident numbers before sharing a folder
-  npx ${KIT_NAME} install-skill                add the agent skill (Claude Code, Codex, Antigravity, Cursor)
-  npx ${KIT_NAME} doctor                       Node, PDF / OCR tools, your browser, skill
-  npx ${KIT_NAME} selfcheck                    run the demo in a temp folder and check counts, privacy and paths
+  ${KIT_NAME} gather <period>              자료 모으기: the checklist per business (홈택스 / card / bank / 해외매출 / 사진증빙 / mail), ticks what is in inbox/
+  ${KIT_NAME} gather --ask                 the questions to ask first (businesses, cards, banks, easy pay, period)
+  ${KIT_NAME} sources                      where the data comes from: 홈택스, card / bank excel, 카카오뱅크 PDF, mail receipts, photos
+  ${KIT_NAME} import                       read everything in inbox/: card, bank, 카카오뱅크 PDF, 홈택스 exports, .eml, pdf, receipt & 경조사 photos
+  ${KIT_NAME} month <period>               the monthly close: 비용표.xlsx, 확인할 것, 빠진 자료, 전략 질문서, AI CFO 리포트, 구글 시트용 파일
+  ${KIT_NAME} cfo <period> --open          Editorial Executive CFO Report: 12-month charts, anomaly ledger, 2026 simulator, A4 PDF print
+  ${KIT_NAME} sheets <period> [--eldo]     Google Sheets executive workbook (8 tabs, live formulas) + Apps Script auto-charts + ELDO sync
+  ${KIT_NAME} dashboard <period> --open    the analytics page: 12 months of charts, categories, subscriptions, VAT picture, D-day, 증빙 없는 돈
+  ${KIT_NAME} missing <period>             only the list of files still missing, and where to get each one
+  ${KIT_NAME} calendar <year>              VAT / income / corporate tax deadlines, plus an .ics for your calendar
+  ${KIT_NAME} checklist [period]           tax-saving checks with 국세청 / 법령 sources
+  ${KIT_NAME} savings <period>             증빙 없는 돈 (expenses without proof) + programs checked on your numbers
+  ${KIT_NAME} strategy <period>            1인 기업 · 개인+법인 절세 전략 & 특수관계인 거래·가지급금 점검 · 세무사 질문서 (공식 법령 근거)
+  ${KIT_NAME} law [year]                   the tax rules in use, each with its official source and the day it was checked
+  ${KIT_NAME} law update [year]            what to re-read on 국세청 / 법령 / 재정경제부 pages, and where to write the proposal
+  ${KIT_NAME} law diff <file>              what a proposal would change, with sources and dates
+  ${KIT_NAME} law apply <file> --ok        write it into your workspace rules
+  ${KIT_NAME} stage <period> --open        the month as 10 full-screen scenes (keys 0–9, A plays them all)
+  ${KIT_NAME} package <period> --entity <id>   folder + zip for your tax accountant
+  ${KIT_NAME} export <period>              the month as a Beancount / hledger journal (--format beancount|hledger)
+  ${KIT_NAME} scan <folder>                check for full card numbers and resident numbers before sharing a folder
+  ${KIT_NAME} install-skill                add the agent skill (Claude Code, Codex, Antigravity, Cursor)
+  ${KIT_NAME} doctor                       Node, PDF / OCR tools, your browser, skill
+  ${KIT_NAME} selfcheck                    run the demo in a temp folder and check counts, privacy and paths
 
   period     2026-10  ·  2026-Q3  ·  2026-H2  ·  2026
   workspace  --ws <folder>  (or run inside it)        import   --kind card|bank|tax-invoice|cash-receipt|biz-card  --direction in|out
@@ -77,7 +79,7 @@ const HELP = `
 function workspace() {
   const w = opt('ws') || process.env.CONNECT_AI_ACCOUNTANT_WS || '.';
   const root = path.resolve(w);
-  if (!fs.existsSync(path.join(root, 'accountant.json'))) throw new Error(`No accountant.json in ${shown(root)}.\n  Make one: npx ${KIT_NAME} init <folder>   then use --ws <folder> (or run inside it).`);
+  if (!fs.existsSync(path.join(root, 'accountant.json'))) throw new Error(`No accountant.json in ${shown(root)}.\n  Make one: ${RUN} init <folder>   then use --ws <folder> (or run inside it).`);
   return root;
 }
 const today = () => opt('today') || new Date().toISOString().slice(0, 10);
@@ -152,7 +154,7 @@ async function main() {
       if (res.config.dualEntity?.enabled) log(`  ${gold('개인+법인 모드')}  특수관계인 세금계산서 양쪽 대조 · 가지급금 점검 · 3대 소득 채널 전략 활성화`);
       for (const f of [...res.made, ...res.createdDirs]) log(dimmed(`  made       ${shown(f)}`));
       log('');
-      log(`  다음: ${gold(`npx ${KIT_NAME} gather <YYYY-MM> --ws ${q(path.relative(process.cwd(), dir) || '.')}`)}  →  ELDO로 홈택스·메일 수집  →  ${gold('import')}  →  ${gold('month')}  →  ${gold('strategy')}`);
+      log(`  다음: ${gold(`${RUN} gather <YYYY-MM> --ws ${q(path.relative(process.cwd(), dir) || '.')}`)}  →  ELDO로 홈택스·메일 수집  →  ${gold('import')}  →  ${gold('month')}  →  ${gold('strategy')}`);
       return;
     }
     case 'init': {
@@ -168,7 +170,7 @@ async function main() {
       log('');
       log(`  Next: open ${gold('accountant.json')} and write your businesses (사업체): name, type (개인일반 · 개인간이 · 법인),`);
       log('  the LAST 4 digits of the cards and accounts each one uses, and your own names (for transfers between them).');
-      log(`  Then drop files into ${gold('inbox/')} and run: npx ${KIT_NAME} import --ws ${q(path.relative(process.cwd(), dir) || '.')}`);
+      log(`  Then drop files into ${gold('inbox/')} and run: ${RUN} import --ws ${q(path.relative(process.cwd(), dir) || '.')}`);
       return;
     }
     case 'import': {
@@ -181,7 +183,7 @@ async function main() {
       for (const n of r.notes) log(`  ${dimmed('NOTE')} ${n}`);
       log('');
       log(`  ${gold(String(r.added))} rows added${r.replaced ? `, ${r.replaced} changed file(s) re-read` : ''}${r.skippedFiles ? dimmed(`, ${r.skippedFiles} unchanged file(s) skipped`) : ''}${r.removed ? `, ${r.removed} rows of removed files dropped` : ''}. Ledger: ${r.total} rows.`);
-      log(dimmed(`  Next: npx ${KIT_NAME} month <YYYY-MM>`));
+      log(dimmed(`  Next: ${RUN} month <YYYY-MM>`));
       return;
     }
     case 'month': {
@@ -317,7 +319,7 @@ async function main() {
       for (const p of r.pkgs) log(`  세무사 전달 ${shown(p.dir)}`);
       log(`  신고 일정   ${shown(r.ics)}`);
       log('');
-      log(dimmed(`  Your own: npx ${KIT_NAME} setup my-accounting --preset dual-kr`));
+      log(dimmed(`  Your own: ${RUN} setup my-accounting --preset dual-kr`));
       if (flag('open')) await openFile(r.close.html);
       return;
     }
