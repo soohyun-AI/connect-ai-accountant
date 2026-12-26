@@ -80,4 +80,4 @@ Details it handles: the year from a title like "2026년 01월 명세서" for dat
 
 ## Tax rules (rules/)
 
-`rules/<year>.json` ships with the kit: each rule has `sources` (law.go.kr, nts.go.kr, mofe.go.kr only), `quote`, `verified`, and the file has `checked`, `deadlines` (국세청 세무일정), `changes` and `unverified`. `law apply --ok` writes your updates into `<workspace>/rules/<year>.json`, which wins rule by rule.
+`rules/<year>.json` ships with the kit: each rule has `sources` (law.go.kr, nts.go.kr, mofe.go.kr only), `quote`, `verified`, and the file has `checked`, `deadlines` (국세청 세무일정), `changes` and `unverified`. `law apply --ok` writes your updates into `<workspace>/rules/<year>.json`, which wins rule by rule, unless the kit's rule has a later `checked` date.

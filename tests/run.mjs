@@ -244,8 +244,59 @@ test('install-skill into a temporary home, then remove it', () => {
 
 test('help lists every command and ELDO skill workflow', () => {
   const r = cli('help');
-  for (const c of ['demo', 'eldo', 'setup', 'init', 'mail-queries', 'hometax', 'handoff', 'import', 'month', 'cfo', 'sheets', 'missing', 'calendar', 'checklist', 'savings', 'strategy', 'package', 'export', 'scan', 'install-skill', 'doctor', 'selfcheck']) assert.match(r.stdout, new RegExp(`npx connect-ai-accountant ${c}\\b`), c);
+  for (const c of ['demo', 'eldo', 'setup', 'init', 'mail-queries', 'hometax', 'handoff', 'import', 'month', 'cfo', 'sheets', 'missing', 'calendar', 'checklist', 'savings', 'strategy', 'package', 'export', 'scan', 'install-skill', 'doctor', 'selfcheck']) assert.match(r.stdout, new RegExp(`  connect-ai-accountant ${c}\\b`), c);
   assert.match(fs.readFileSync(path.join(KIT, 'skill', 'SKILL.md'), 'utf8'), /ELDO-First Automation/);
+});
+
+test('every command we print can be typed: GitHub, open to npm 12, never the npm name nobody published', () => {
+  const read = (d) => fs.readdirSync(path.join(KIT, d), {recursive: true}).filter((f) => /\.(md|mjs|html)$/.test(f)).map((f) => path.join(d, f));
+  for (const f of ['README.md', 'README.ko.md', ...['bin', 'lib', 'skill', 'docs'].flatMap(read)]) {
+    if (!fs.existsSync(path.join(KIT, f))) continue;
+    const t = fs.readFileSync(path.join(KIT, f), 'utf8');
+    assert.ok(!/npx (connect-ai-accountant|\$\{KIT_NAME\}|github:)/.test(t), f);
+  }
+  assert.match(cli('help').stdout, /means: npx --allow-git=root github:wonseokjung\/connect-ai-accountant/);
+  assert.match(cli('month', '2026-10', '--ws', tmp('none')).stderr, /npx --allow-git=root github:wonseokjung\/connect-ai-accountant init/);
+});
+
+test('D-day: today is the day on your clock, so a deadline that passed yesterday in Seoul is gone at 08:30', async (t) => {
+  const {dashboardData} = await import('../lib/dashboard.mjs');
+  const ws = tmp('clock');
+  cli('demo', '--out', ws, '--today', '2026-11-05');
+  const tz = process.env.TZ; process.env.TZ = 'Asia/Seoul';
+  t.mock.timers.enable({apis: ['Date'], now: Date.parse('2027-01-25T23:30:00Z')}); // 01-26 08:30 in Seoul
+  try { const d = dashboardData(ws, '2026-10'); assert.equal(d.today, '2027-01-26'); assert.ok(!d.scopes.all.deadlines.some((x) => x.date === '2027-01-25')); }
+  finally { t.mock.timers.reset(); if (tz === undefined) delete process.env.TZ; else process.env.TZ = tz; }
+});
+
+test('2027: the 1.3% card-sales credit runs to the end of 2027, and a 간이과세자 is told the VAT picture is not their formula', async () => {
+  const law = await import('../lib/law.mjs');
+  const r = law.loadRules(2027);
+  assert.match(law.rule(r, 'card-sales-credit').value, /1\.3%.*1천만원.*2027년 12월 31일까지/);
+  assert.equal(r.changes.find((c) => c.id === 'card-sales-credit-2027').effective, '2028-01-01');
+  assert.ok(r.changes.some((c) => c.id === 'startup-exemption-2027' && c.effective === '2027-01-01'));
+  assert.match(law.rule(r, 'startup-exemption').value, /2027년 1월 1일 이후 시행분.*50 · 60 · 70%/);
+  const {programs} = await import('../lib/savings.mjs');
+  const ask = (startedOn) => JSON.stringify(programs({ents: [{id: 'a', name: 'A', type: '개인일반', profile: {startedOn, region: '수도권밖', youthFounder: false, cardSales: true}}], summary: [], flagCount: () => 0, period: '2027-02', rules: r, missed: []}));
+  assert.match(ask('2027-01-10'), /2027년 이후 창업[^"]*50 · 60 · 70%/);
+  assert.doesNotMatch(ask('2027-01-10'), /지금 1\.3%/);
+  const {dashboardData} = await import('../lib/dashboard.mjs');
+  const ws = tmp('simple');
+  cli('demo', '--out', ws, '--today', '2026-11-05');
+  const f = path.join(ws, 'accountant.json');
+  const cfg = JSON.parse(fs.readFileSync(f, 'utf8'));
+  cfg.entities.find((e) => String(e.type).startsWith('개인')).type = '개인간이';
+  fs.writeFileSync(f, JSON.stringify(cfg));
+  const read = dashboardData(ws, '2026-10', {today: '2026-11-05'}).scopes.all.read.vat;
+  assert.equal(read.filter((x) => /간이과세자는 이렇게 빼지 않아요/.test(x)).length, 1);
+});
+
+test('Windows: PATH is searched for eldo.exe / eldo.cmd, a .cmd path with a space is quoted, npm\'s shell script is passed over', async () => {
+  const {windowsFind} = await import('../lib/browser.mjs');
+  const dir = 'C:\\Users\\홍 길동\\AppData\\Roaming\\npm';
+  const have = new Set([`${dir}\\eldo`, `${dir}\\eldo.cmd`]);
+  assert.deepEqual(windowsFind('eldo', {Path: `C:\\Windows;${dir}`}, (p) => have.has(p)), {file: `"${dir}\\eldo.cmd"`, args: [], shell: true, path: `${dir}\\eldo.cmd`});
+  assert.equal(windowsFind('eldo', {Path: 'C:\\Windows'}, (p) => have.has(p)), null);
 });
 
 test('month page: the 확인할 것 heading, the top tile, the rows, the xlsx sheet and the terminal all count the same list (11-27 bug: heading 6, table 8)', async () => {
@@ -472,6 +523,29 @@ test('세법 파일: every rule has an official source and a quote; a proposal n
   const {deadlines} = await import('../lib/calendar.mjs');
   const vat = deadlines({id: 'a', name: 'a', type: '개인일반'}, 2026).find((d) => d.key === 'vat-pre-1' || /예정/.test(d.title));
   assert.ok(vat);
+});
+
+test('세법 파일: a rule applied before a kit update gives way to the newer kit rule; one applied after still wins', async () => {
+  const law = await import('../lib/law.mjs');
+  const src = [{name: '부가가치세법 제46조', url: 'https://www.law.go.kr/법령/부가가치세법/제46조'}];
+  const rule = (value) => ({id: 'card-sales-credit', title: '신용카드 등 발행세액공제', value, law: '부가가치세법 제46조', sources: src, quote: 'q', verified: true});
+  const change = {id: 'card-sales-credit-2027', title: '2027년부터 줄어요', before: '1.3%', after: '1%', effective: '2027-01-01', sources: src};
+  const old = {year: 2026, checked: '2026-12-01', rules: [rule('1.3% (2026년 12월 31일까지)')], changes: [change]};
+  const ws = tmp('law-old');
+  fs.mkdirSync(path.join(ws, 'rules'), {recursive: true});
+  const f = path.join(ws, 'rules', '2026.json');
+  fs.writeFileSync(f, JSON.stringify(old)); // what an older version of the kit wrote: the date only at the top
+  const r = law.loadRules(2027, {ws});
+  assert.match(law.rule(r, 'card-sales-credit').value, /2027년 12월 31일까지/);
+  assert.equal(r.changes.find((c) => c.id === 'card-sales-credit-2027').effective, '2028-01-01');
+  // applying something else later does not make the old rule look new
+  assert.equal(law.applyRules(ws, {year: 2026, checked: '2027-03-01', changes: [{id: 'n1', title: 't', before: 'a', after: 'b', sources: src}]}, {ok: true}).applied, true);
+  const later = law.loadRules(2027, {ws});
+  assert.match(law.rule(later, 'card-sales-credit').value, /2027년 12월 31일까지/);
+  assert.ok(later.changes.some((c) => c.id === 'n1'));
+  // the person's own newer check wins over the kit
+  assert.equal(law.applyRules(ws, {year: 2026, checked: '2027-03-02', rules: [rule('내가 새로 확인한 값')]}, {ok: true}).applied, true);
+  assert.equal(law.rule(law.loadRules(2027, {ws}), 'card-sales-credit').value, '내가 새로 확인한 값');
 });
 
 test('savings: money without proof is summed, programs are questions with sources, never a promised amount', () => {

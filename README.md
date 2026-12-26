@@ -10,10 +10,10 @@
 **세무회계 AI 에이전트: an ELDO-first AI CFO & bookkeeping agent for Korean solo founders (개인사업자 + 1인 법인). Collects receipts from mail, pulls 홈택스 lists in ELDO, parses KakaoBank PDFs & 23 bank/card formats, builds 8-tab live-formula Google Sheets with 4 native charts, and renders an editorial Executive CFO Report.**
 
 ```bash
-npx github:wonseokjung/connect-ai-accountant install-skill
+npx --allow-git=root github:wonseokjung/connect-ai-accountant install-skill
 ```
 
-Paste that line into your agent's chat (Claude Code, Codex, Antigravity, Cursor) and ask it to install. Then open a new chat and say: "Close last month for me. Receipts, card, 홈택스, and a package for my tax accountant." Node.js 20 or newer is all you need. No API key, no npm packages.
+Paste that line into your agent's chat (Claude Code, Codex, Antigravity, Cursor) and ask it to install. Then open a new chat and say: "Close last month for me. Receipts, card, 홈택스, and a package for my tax accountant." Node.js 20 or newer and [Git](https://git-scm.com) are all you need. No API key, no npm packages.
 
 <p align="center"><img src="docs/shots/cfo_report.jpg" width="100%" alt="AI CFO Executive Report — 12-month cashflow, categories, solo vs corp, VAT bridge"></p>
 <p align="center"><sub><b>NEW v0.6 · AI CFO Executive Report</b> (invented sample data): bookkeeping readiness score, 4 offline ECharts charts, 1-click question copy, A4 PDF print, plus an <b>8-tab live-formula Google Sheets workbook (.xlsx) + Apps Script auto-chart builder (.gs)</b>.</sub></p>
@@ -64,7 +64,7 @@ Paste that line into your agent's chat (Claude Code, Codex, Antigravity, Cursor)
 ## Try it first
 
 ```bash
-npx github:wonseokjung/connect-ai-accountant demo
+npx --allow-git=root github:wonseokjung/connect-ai-accountant demo
 ```
 
 It runs the whole month on made-up sample data: a one-person design studio (sole proprietorship) and a software subscription company (corporation). Card exports, a bank export in EUC-KR, six 홈택스 lists and seven saved mails, one with a PDF invoice inside and one suspicious mail asking you to re-enter your card number, which is read as data and left out. Every name and number is invented.
@@ -74,11 +74,11 @@ It runs the whole month on made-up sample data: a one-person design studio (sole
 <!-- team:start -->
 ## CONNECT AI LAB's AI Agent Team (14) · ELDO Browser
 
-I build AI agents in the open, one by one. Grab the one you need, or browse and hire all 14 with [ELDO Browser](https://eldobrowser.com) and [`wonseokjung/eldo`](https://github.com/wonseokjung/eldo) (`npx github:wonseokjung/eldo`).
+I build AI agents in the open, one by one. Grab the one you need, or browse and hire all 14 with [ELDO Browser](https://eldobrowser.com) and [`wonseokjung/eldo`](https://github.com/wonseokjung/eldo) (`npx --allow-git=root github:wonseokjung/eldo`).
 
 <table>
 <tr><td width="34%" valign="top"><b>ELDO Browser · Open-Source Hub</b><br><a href="https://eldobrowser.com"><code>eldobrowser.com</code></a> · <a href="https://github.com/wonseokjung/eldo"><code>eldo</code></a></td><td valign="top">The free Browser for AI Agents (Apple Notarized macOS &amp; Windows). Sign in once; AI agents work in isolated gold spaces and hand off auth and payments to you.</td></tr>
-<tr><td width="34%" valign="top"><b>AI autonomous company HQ</b><br><a href="https://github.com/wonseokjung/connect-ai-autonomous-company"><code>connect-ai-autonomous-company</code></a></td><td valign="top">Local AI company OS connecting your life, AI agents, automations, and ELDO browser.</td></tr>
+<tr><td width="34%" valign="top"><b>AI autonomous company HQ</b><br><code>connect-ai-autonomous-company</code></td><td valign="top">Local AI company OS connecting your life, AI agents, automations, and ELDO browser.</td></tr>
 <tr><td width="34%" valign="top"><b>AI Developer Agent</b><br><a href="https://github.com/wonseokjung/connect-ai-developer"><code>connect-ai-developer</code></a></td><td valign="top">One sentence in, a service with sign-up, database, test payments, GitHub and deploy plans out.</td></tr>
 <tr><td width="34%" valign="top"><b>AI Accounting Agent</b> · <b>this one</b><br><a href="https://github.com/wonseokjung/connect-ai-accountant"><code>connect-ai-accountant</code></a></td><td valign="top">Receipts, 홈택스, card and bank in. A monthly sheet and a package for your tax accountant out.</td></tr>
 <tr><td width="34%" valign="top"><b>AI Marketing Agent</b><br><a href="https://github.com/wonseokjung/connect-ai-marketer"><code>connect-ai-marketer</code></a></td><td valign="top">8 AI teammates handling replies, social listening and YouTube uploads 24/7 in your browser.</td></tr>
@@ -97,7 +97,7 @@ I build AI agents in the open, one by one. Grab the one you need, or browse and 
 
 ---
 
-Every command: `npx github:wonseokjung/connect-ai-accountant help`. What the agent follows is in [skill/SKILL.md](skill/SKILL.md).
+Every command: `npx --allow-git=root github:wonseokjung/connect-ai-accountant help`. What the agent follows is in [skill/SKILL.md](skill/SKILL.md).
 
 Source available under MIT with the Commons Clause (free to use, not for resale). Use it, change it, share it, and use it for your own business; your data and results are yours. Do not Sell it: do not charge others for a product or service whose value comes entirely or substantially from this tool. See [LICENSE](LICENSE). The open source it works with (Beancount, Fava, hledger, invoice2data, Tesseract, poppler) and how is in [NOTICE.md](NOTICE.md).
 
